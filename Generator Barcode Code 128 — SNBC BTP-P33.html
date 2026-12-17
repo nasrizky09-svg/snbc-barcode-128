@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Barcode Code 128 — SNBC BTP-P33</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: #0f172a;
+      margin: 0;
+    }
+
+    .label-card-shadow {
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .barcode-svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      shape-rendering: crispEdges;
+    }
+
+    /* Hide print container on screen */
+    #print-area {
+      display: none;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      #app-shell,
+      #toast-container,
+      #modal-backdrop {
+        display: none !important;
+      }
+
+      #print-area {
+        display: block !important;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+
+      .print-thermal-page {
+        page-break-after: always;
+        break-after: page;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: #ffffff;
+        box-sizing: border-box;
+      }
+
+      .print-thermal-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .print-a4-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 3mm;
+        padding: 8mm;
+        box-sizing: border-box;
+      }
+
+      .print-a4-cell {
+        border: 0.4pt solid #cbd5e1;
+        border-radius: 1.5mm;
+        padding: 2.5mm;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        height: 26mm;
+      }
+
+      .barcode-svg {
+        shape-rendering: crispEdges;
+        color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+  <style id="dynamic-page-style"></style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <div id="app-shell" class="min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">
+              Generator Barcode 128
+            </h1>
+            <p class="text-xs text-slate-500">
+              Optimasi printer thermal <span class="font-semibold text-slate-700">SNBC BTP-P33</span> (203 DPI · Maks. 72 mm)
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="header-paper-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+            Label 72 × 92 mm
+          </span>
+          <span id="header-bt-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+            <span id="bt-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="bt-status-text">Bluetooth Siap</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left Control Panel -->
+      <aside class="lg:col-span-4 space-y-4">
+
+        <!-- 1. Sequence Settings -->
+        <section class="bg-white rounded-xl border border-slate-200 p-4 label-card-shadow">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-900">1. Deret Angka Otomatis</h2>
+            <span id="encoding-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Code 128C
+            </span>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label for="input-start" class="block text-xs font-medium text-slate-700 mb-1">Angka Awal</label>
+              <input id="input-start" type="text" inputmode="numeric" value="40100357730001"
+                class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Mode Akhir</label>
+                <select id="select-end-mode"
+                  class="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="end">Angka Akhir</option>
+                  <option value="count">Jumlah Label</option>
+                </select>
+              </div>
+              <div id="wrap-end-value">
+                <label for="input-end" class="block text-xs font-medium text-slate-700 mb-1">Angka Akhir</label>
+                <input id="input-end" type="text" inputmode="numeric" value="40100357730400"
+                  class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div id="wrap-count-value" class="hidden">
+                <label for="input-count" class="block text-xs font-medium text-slate-700 mb-1">Jumlah Label</label>
+                <input id="input-count" type="number" min="1" max="5000" value="400"
+                  class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label for="input-prefix" class="block text-xs font-medium text-slate-700 mb-1">Prefix</label>
+                <input id="input-prefix" type="text" placeholder="Opsional"
+                  class="w-full px-2.5 py-1.5 text-sm font-mono rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label for="input-suffix" class="block text-xs font-medium text-slate-700 mb-1">Suffix</label>
+                <input id="input-suffix" type="text" placeholder="Opsional"
+                  class="w-full px-2.5 py-1.5 text-sm font-mono rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label for="input-step" class="block text-xs font-medium text-slate-700 mb-1">Langkah</label>
+                <input id="input-step" type="number" min="1" value="1"
+                  class="w-full px-2.5 py-1.5 text-sm font-mono rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+
+            <button id="btn-generate" type="button"
+              class="w-full py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
+              </svg>
+              Generate Barcode
+            </button>
+
+            <div id="sequence-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></div>
+          </div>
+        </section>
+
+        <!-- 2. Label & SNBC BTP-P33 Settings -->
+        <section class="bg-white rounded-xl border border-slate-200 p-4 label-card-shadow">
+          <h2 class="text-sm font-bold text-slate-900 mb-3">2. Ukuran Label &amp; Tata Letak</h2>
+
+          <div class="space-y-3">
+            <div>
+              <label for="select-preset" class="block text-xs font-medium text-slate-700 mb-1">Preset Kertas / Printer</label>
+              <select id="select-preset"
+                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="72x92" selected>SNBC BTP-P33 — 72 × 92 mm (1 Label/Hal)</option>
+                <option value="72x30">SNBC BTP-P33 — 72 × 30 mm (1 Label/Hal)</option>
+                <option value="72x40">SNBC BTP-P33 — 72 × 40 mm (1 Label/Hal)</option>
+                <option value="70x30">SNBC BTP-P33 — 70 × 30 mm (1 Label/Hal)</option>
+                <option value="50x30">Label Kecil — 50 × 30 mm (1 Label/Hal)</option>
+                <option value="40x30">Label Mini — 40 × 30 mm (1 Label/Hal)</option>
+                <option value="58x40">Kertas 58 mm — 58 × 40 mm (1 Label/Hal)</option>
+                <option value="a4grid">Grid A4 — 3 Kolom (30 Label/Hal)</option>
+                <option value="custom">Ukuran Kustom (mm)</option>
+              </select>
+            </div>
+
+            <div id="wrap-dimensions" class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="input-width" class="block text-[11px] font-medium text-slate-600 mb-1">Lebar (mm)</label>
+                <input id="input-width" type="number" min="25" max="110" step="1" value="72"
+                  class="w-full px-2.5 py-1.5 text-sm font-mono rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label for="input-height" class="block text-[11px] font-medium text-slate-600 mb-1">Tinggi (mm)</label>
+                <input id="input-height" type="number" min="15" max="150" step="1" value="92"
+                  class="w-full px-2.5 py-1.5 text-sm font-mono rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label for="input-bar-height" class="block text-[11px] font-medium text-slate-600 mb-1">T. Bar (mm)</label>
+                <input id="input-bar-height" type="number" min="8" max="60" step="1" value="22"
+                  class="w-full px-2.5 py-1.5 text-sm font-mono rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="input-title" class="block text-xs font-medium text-slate-700 mb-1">Judul Atas (opsional)</label>
+                <input id="input-title" type="text" placeholder="Contoh: SKU / Gudang"
+                  class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label for="input-font-size" class="block text-xs font-medium text-slate-700 mb-1">Ukuran Teks (pt)</label>
+                <input id="input-font-size" type="number" min="6" max="20" step="0.5" value="12"
+                  class="w-full px-2.5 py-1.5 text-sm font-mono rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-2">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer select-none">
+                <input id="chk-split-layout" type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                Bagi 2 bagian (Barcode + garis + kotak bawah)
+              </label>
+              <div id="wrap-split-fields" class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="input-bottom-label" class="block text-[11px] font-medium text-slate-600 mb-1">Tulisan Bawah</label>
+                  <input id="input-bottom-label" type="text" value="Tujuan" placeholder="Contoh: Tujuan"
+                    class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label for="input-top-offset" class="block text-[11px] font-medium text-slate-600 mb-1">Jarak Atas (mm)</label>
+                  <input id="input-top-offset" type="number" min="0" max="25" step="1" value="8"
+                    class="w-full px-2.5 py-1.5 text-xs font-mono rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+              </div>
+              <p class="text-[10px] text-slate-500">Jarak atas memberi ruang untuk logo/header pra-cetak di kertas stiker.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+                <input id="chk-show-text" type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                Tampilkan angka
+              </label>
+              <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+                <input id="chk-gap-sense" type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                Sensor gap (CPCL)
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Print & Export Actions -->
+        <section class="bg-white rounded-xl border border-slate-200 p-4 label-card-shadow">
+          <h2 class="text-sm font-bold text-slate-900 mb-3">3. Cetak ke SNBC &amp; Ekspor</h2>
+
+          <div class="space-y-2.5">
+            <!-- Print Range / Checklist Mode -->
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-slate-600 uppercase tracking-wide">Yang Dicetak</span>
+                <span id="print-count-badge" class="text-[11px] font-semibold text-blue-700">400 label</span>
+              </div>
+              <select id="select-print-mode"
+                class="w-full px-2 py-1.5 text-xs font-medium rounded border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="checked">Hanya yang dicentang (Checklist)</option>
+                <option value="range">Berdasarkan rentang nomor urut</option>
+              </select>
+              <div id="wrap-print-range" class="hidden grid grid-cols-2 gap-2">
+                <div>
+                  <label for="print-from" class="sr-only">Dari urutan</label>
+                  <input id="print-from" type="number" min="1" value="1" placeholder="Dari #"
+                    class="w-full px-2 py-1 text-xs font-mono rounded border border-slate-300 bg-white" />
+                </div>
+                <div>
+                  <label for="print-to" class="sr-only">Sampai urutan</label>
+                  <input id="print-to" type="number" min="1" value="400" placeholder="Sampai #"
+                    class="w-full px-2 py-1 text-xs font-mono rounded border border-slate-300 bg-white" />
+                </div>
+              </div>
+              <p id="print-mode-hint" class="text-[10px] text-slate-500">Centang atau hapus centang di daftar barcode kanan untuk memilih label yang dicetak.</p>
+            </div>
+
+            <!-- Browser Print -->
+            <button id="btn-print" type="button"
+              class="w-full py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+              </svg>
+              Cetak (Browser / Driver SNBC)
+            </button>
+
+            <!-- Bluetooth Protocol & Direct Send -->
+            <div class="border border-slate-200 rounded-lg p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-700">Kirim Langsung Bluetooth</span>
+                <select id="select-protocol" class="text-xs px-2 py-1 rounded border border-slate-300 bg-white">
+                  <option value="cpcl">CPCL (Label)</option>
+                  <option value="escpos">ESC/POS (Kontinu)</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-bt-connect" type="button"
+                  class="py-1.5 px-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                  Hubungkan BT
+                </button>
+                <button id="btn-bt-send" type="button"
+                  class="py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                  Kirim ke BTP-P33
+                </button>
+              </div>
+              <div id="bt-progress-wrap" class="hidden">
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div id="bt-progress-bar" class="h-full bg-emerald-500 transition-all duration-150" style="width: 0%"></div>
+                </div>
+                <div class="flex items-center justify-between mt-1">
+                  <span id="bt-progress-text" class="text-[11px] text-slate-600">0 / 0</span>
+                  <button id="btn-bt-stop" type="button" class="text-[11px] font-semibold text-red-600 hover:underline">Berhenti</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Raw Command Downloads -->
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-dl-cpcl" type="button"
+                class="py-2 px-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+                Unduh CPCL (.prn)
+              </button>
+              <button id="btn-dl-escpos" type="button"
+                class="py-2 px-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+                Unduh ESC/POS (.bin)
+              </button>
+            </div>
+
+            <!-- Data Exports -->
+            <div class="grid grid-cols-3 gap-2">
+              <button id="btn-view-cpcl" type="button"
+                class="py-1.5 px-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-medium text-slate-700 transition">
+                Lihat CPCL
+              </button>
+              <button id="btn-dl-txt" type="button"
+                class="py-1.5 px-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-medium text-slate-700 transition">
+                Ekspor TXT
+              </button>
+              <button id="btn-dl-csv" type="button"
+                class="py-1.5 px-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-medium text-slate-700 transition">
+                Ekspor CSV
+              </button>
+            </div>
+
+            <p class="text-[11px] text-slate-500 leading-relaxed pt-1">
+              Tip: Untuk Android/RawBT, unduh file <strong>CPCL (.prn)</strong> atau klik <strong>Lihat CPCL</strong> lalu kirim lewat RawBT. Di Windows/Chrome, pilih printer <strong>SNBC BTP-P33</strong> dan matikan <em>Headers &amp; footers</em> pada dialog cetak.
+            </p>
+          </div>
+        </section>
+
+      </aside>
+
+      <!-- Right Preview Panel -->
+      <section class="lg:col-span-8 space-y-4">
+
+        <!-- Live Single Label Preview (1:1 proportion) -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4 label-card-shadow">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Pratinjau Label SNBC BTP-P33</h2>
+              <p class="text-xs text-slate-500" id="live-preview-meta">
+                Menampilkan label #1 · 72 × 92 mm (576 × 736 dots @ 203 DPI)
+              </p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer select-none">
+                <input id="chk-live-selected" type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                <span id="live-check-label">Ikut dicetak</span>
+              </label>
+              <button id="btn-copy-all" type="button"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+                Salin Semua Angka
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-100 border border-dashed border-slate-300 rounded-xl p-5 flex items-center justify-center overflow-x-auto">
+            <div id="live-label-box"
+              class="bg-white border border-slate-300 shadow-sm rounded-sm flex flex-col overflow-hidden transition-all duration-150"
+              style="width: 196px; height: 250px;">
+              <div id="live-top-section" class="flex-1 flex flex-col items-center justify-center px-2.5 py-2">
+                <div id="live-label-title" class="hidden text-[10px] font-semibold text-slate-700 tracking-wide uppercase mb-1 text-center truncate max-w-full"></div>
+                <div id="live-label-svg" class="w-full flex items-center justify-center"></div>
+                <div id="live-label-text" class="mt-1 font-mono font-medium text-slate-900 tracking-wider text-center leading-none"></div>
+              </div>
+              <div id="live-divider" class="w-full border-t-2 border-slate-900"></div>
+              <div id="live-bottom-section" class="flex-1 px-3 py-2.5 flex flex-col items-start justify-start">
+                <div id="live-bottom-label" class="text-sm font-bold text-slate-900 tracking-tight">Tujuan</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generated List & Pagination -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4 label-card-shadow">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-sm font-bold text-slate-900">Daftar Barcode</h2>
+              <span id="total-badge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                400 item
+              </span>
+              <span id="selected-badge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                400 dipilih
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end flex-wrap">
+              <select id="select-check-filter"
+                class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="all">Semua</option>
+                <option value="checked">Akan dicetak</option>
+                <option value="unchecked">Tidak dicetak</option>
+              </select>
+              <input id="input-search" type="search" placeholder="Cari angka..."
+                class="w-full sm:w-40 px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+
+          <!-- Checklist Bulk Controls -->
+          <div class="flex flex-wrap items-center gap-1.5 mb-3 pb-2.5 border-b border-slate-100">
+            <button id="btn-check-all" type="button"
+              class="px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-medium text-slate-700 transition">
+              Centang Semua
+            </button>
+            <button id="btn-uncheck-all" type="button"
+              class="px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-medium text-slate-700 transition">
+              Hapus Semua
+            </button>
+            <button id="btn-check-page" type="button"
+              class="px-2.5 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-medium text-slate-700 transition">
+              Centang Hal. Ini
+            </button>
+            <button id="btn-uncheck-page" type="button"
+              class="px-2.5 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-medium text-slate-700 transition">
+              Lepas Hal. Ini
+            </button>
+          </div>
+
+          <div id="barcode-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+
+          <!-- Pagination -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-200">
+            <span id="pagination-info" class="text-xs text-slate-500">Menampilkan 1–24 dari 400</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-prev-page" type="button"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-slate-700">
+                ← Sebelumnya
+              </button>
+              <span id="page-indicator" class="px-2 text-xs font-semibold text-slate-700">1 / 17</span>
+              <button id="btn-next-page" type="button"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-slate-700">
+                Berikutnya →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Dedicated Print Container -->
+  <div id="print-area"></div>
+
+  <!-- Modal for Raw CPCL Preview -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xl max-w-2xl w-full max-h-[85vh] flex flex-col">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Perintah Mentah CPCL (SNBC BTP-P33)</h3>
+          <p class="text-xs text-slate-500">Salin dan tempel ke RawBT / aplikasi printer thermal Bluetooth Anda.</p>
+        </div>
+        <button id="btn-close-modal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="Tutup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 flex-1 overflow-auto">
+        <textarea id="cpcl-preview-text" readonly rows="14"
+          class="w-full p-3 text-xs font-mono bg-slate-900 text-emerald-300 rounded-lg border border-slate-700 focus:outline-none"></textarea>
+      </div>
+      <div class="px-4 py-3 border-t border-slate-200 flex items-center justify-between gap-2">
+        <span id="cpcl-modal-note" class="text-xs text-slate-500"></span>
+        <div class="flex items-center gap-2">
+          <button id="btn-copy-cpcl" type="button"
+            class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+            Salin Perintah CPCL
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // Pure Offline Code 128 Encoder (Subsets C for even digits, B otherwise)
+      // =========================================================================
+      const CODE128_PATTERNS = [
+        "212222","222122","222221","121223","121322","131222","122213","122312","132212","221213",
+        "221312","231212","112232","122132","122231","113222","123122","123221","223211","221132",
+        "221231","213212","223112","312131","311222","321122","321221","312212","322112","322211",
+        "212123","212321","232121","111323","131123","131321","112313","132113","132311","211313",
+        "231113","231311","112133","112331","132131","113123","113321","133121","313121","211331",
+        "231131","213113","213311","213131","311123","311321","331121","312113","312311","332111",
+        "314111","221411","431111","111224","111422","121124","121421","141122","141221","112214",
+        "112412","122114","122411","142112","142211","241211","221114","413111","241112","134111",
+        "111242","121142","121241","114212","124112","124211","411212","421112","421211","212141",
+        "214121","412121","111143","111341","131141","114113","114311","411113","411311","113141",
+        "114131","311141","411131","211412","211214","211232","2331112"
+      ];
+
+      function encodeCode128(text) {
+        const str = String(text);
+        const isEvenDigits = /^\d+$/.test(str) && str.length >= 4 && str.length % 2 === 0;
+        const codes = [];
+        let mode = 'B';
+
+        if (isEvenDigits) {
+          mode = 'C';
+          codes.push(105); // Start C
+          for (let i = 0; i < str.length; i += 2) {
+            codes.push(parseInt(str.slice(i, i + 2), 10));
+          }
+        } else {
+          mode = 'B';
+          codes.push(104); // Start B
+          for (let i = 0; i < str.length; i++) {
+            const code = str.charCodeAt(i);
+            if (code >= 32 && code <= 126) {
+              codes.push(code - 32);
+            } else {
+              codes.push(0); // Fallback space for unsupported chars
+            }
+          }
+        }
+
+        // Checksum mod 103
+        let checksum = codes[0];
+        for (let i = 1; i < codes.length; i++) {
+          checksum += codes[i] * i;
+        }
+        codes.push(checksum % 103);
+        codes.push(106); // Stop
+
+        return { codes, mode };
+      }
+
+      function buildCode128Svg(text, barHeightPx = 56, quietModules = 10) {
+        const { codes } = encodeCode128(text);
+        let pattern = '';
+        for (let i = 0; i < codes.length; i++) {
+          pattern += CODE128_PATTERNS[codes[i]];
+        }
+
+        let x = quietModules;
+        const rects = [];
+        for (let i = 0; i < pattern.length; i++) {
+          const w = parseInt(pattern[i], 10);
+          if (i % 2 === 0) {
+            rects.push(`<rect x="${x}" y="0" width="${w}" height="${barHeightPx}"/>`);
+          }
+          x += w;
+        }
+        const totalWidth = x + quietModules;
+        return `<svg class="barcode-svg" viewBox="0 0 ${totalWidth} ${barHeightPx}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Barcode ${escapeHtml(text)}"><rect x="0" y="0" width="${totalWidth}" height="${barHeightPx}" fill="#ffffff"/><g fill="#000000">${rects.join('')}</g></svg>`;
+      }
+
+      // =========================================================================
+      // Helpers
+      // =========================================================================
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const colors = {
+          info: 'bg-slate-900 text-white border-slate-700',
+          success: 'bg-emerald-700 text-white border-emerald-600',
+          error: 'bg-red-700 text-white border-red-600',
+          warn: 'bg-amber-600 text-white border-amber-500'
+        };
+        const el = document.createElement('div');
+        el.className = `px-3.5 py-2.5 rounded-lg border shadow-lg text-xs font-medium transition-opacity duration-200 ${colors[type] || colors.info}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 220);
+        }, 3200);
+      }
+
+      async function copyTextSafe(text, successMsg) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            throw new Error('fallback');
+          }
+          showToast(successMsg || 'Berhasil disalin ke clipboard.', 'success');
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast(successMsg || 'Berhasil disalin ke clipboard.', 'success');
+          } catch {
+            showToast('Gagal menyalin teks secara otomatis.', 'error');
+          }
+          ta.remove();
+        }
+      }
+
+      function downloadBlob(content, filename, mimeType) {
+        const blob = content instanceof Blob ? content : new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function savePrefs() {
+        try {
+          const data = {
+            start: el.start.value,
+            endMode: el.endMode.value,
+            end: el.end.value,
+            count: el.count.value,
+            prefix: el.prefix.value,
+            suffix: el.suffix.value,
+            step: el.step.value,
+            preset: el.preset.value,
+            width: el.width.value,
+            height: el.height.value,
+            barHeight: el.barHeight.value,
+            title: el.title.value,
+            fontSize: el.fontSize.value,
+            splitLayout: el.splitLayout.checked,
+            bottomLabel: el.bottomLabel.value,
+            topOffset: el.topOffset.value,
+            showText: el.showText.checked,
+            gapSense: el.gapSense.checked,
+            protocol: el.protocol.value
+          };
+          localStorage.setItem('snbc_barcode_prefs_v3', JSON.stringify(data));
+        } catch {
+          // Ignore storage restrictions
+        }
+      }
+
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem('snbc_barcode_prefs_v3');
+          if (!raw) return;
+          const d = JSON.parse(raw);
+          if (d.start !== undefined) el.start.value = d.start;
+          if (d.endMode) el.endMode.value = d.endMode;
+          if (d.end !== undefined) el.end.value = d.end;
+          if (d.count !== undefined) el.count.value = d.count;
+          if (d.prefix !== undefined) el.prefix.value = d.prefix;
+          if (d.suffix !== undefined) el.suffix.value = d.suffix;
+          if (d.step !== undefined) el.step.value = d.step;
+          if (d.preset) el.preset.value = d.preset;
+          if (d.width !== undefined) el.width.value = d.width;
+          if (d.height !== undefined) el.height.value = d.height;
+          if (d.barHeight !== undefined) el.barHeight.value = d.barHeight;
+          if (d.title !== undefined) el.title.value = d.title;
+          if (d.fontSize !== undefined) el.fontSize.value = d.fontSize;
+          if (typeof d.splitLayout === 'boolean') el.splitLayout.checked = d.splitLayout;
+          if (d.bottomLabel !== undefined) el.bottomLabel.value = d.bottomLabel;
+          if (d.topOffset !== undefined) el.topOffset.value = d.topOffset;
+          if (typeof d.showText === 'boolean') el.showText.checked = d.showText;
+          if (typeof d.gapSense === 'boolean') el.gapSense.checked = d.gapSense;
+          if (d.protocol) el.protocol.value = d.protocol;
+        } catch {
+          // Ignore storage restrictions
+        }
+      }
+
+      // =========================================================================
+      // DOM References & State
+      // =========================================================================
+      const el = {
+        start: document.getElementById('input-start'),
+        endMode: document.getElementById('select-end-mode'),
+        wrapEnd: document.getElementById('wrap-end-value'),
+        wrapCount: document.getElementById('wrap-count-value'),
+        end: document.getElementById('input-end'),
+        count: document.getElementById('input-count'),
+        prefix: document.getElementById('input-prefix'),
+        suffix: document.getElementById('input-suffix'),
+        step: document.getElementById('input-step'),
+        btnGenerate: document.getElementById('btn-generate'),
+        seqError: document.getElementById('sequence-error'),
+        encodingBadge: document.getElementById('encoding-badge'),
+
+        preset: document.getElementById('select-preset'),
+        wrapDims: document.getElementById('wrap-dimensions'),
+        width: document.getElementById('input-width'),
+        height: document.getElementById('input-height'),
+        barHeight: document.getElementById('input-bar-height'),
+        title: document.getElementById('input-title'),
+        fontSize: document.getElementById('input-font-size'),
+        splitLayout: document.getElementById('chk-split-layout'),
+        wrapSplitFields: document.getElementById('wrap-split-fields'),
+        bottomLabel: document.getElementById('input-bottom-label'),
+        topOffset: document.getElementById('input-top-offset'),
+        showText: document.getElementById('chk-show-text'),
+        gapSense: document.getElementById('chk-gap-sense'),
+
+        printMode: document.getElementById('select-print-mode'),
+        wrapPrintRange: document.getElementById('wrap-print-range'),
+        printModeHint: document.getElementById('print-mode-hint'),
+        printFrom: document.getElementById('print-from'),
+        printTo: document.getElementById('print-to'),
+        printCountBadge: document.getElementById('print-count-badge'),
+        btnPrint: document.getElementById('btn-print'),
+        protocol: document.getElementById('select-protocol'),
+        btnBtConnect: document.getElementById('btn-bt-connect'),
+        btnBtSend: document.getElementById('btn-bt-send'),
+        btnBtStop: document.getElementById('btn-bt-stop'),
+        btDot: document.getElementById('bt-dot'),
+        btStatusText: document.getElementById('bt-status-text'),
+        btProgressWrap: document.getElementById('bt-progress-wrap'),
+        btProgressBar: document.getElementById('bt-progress-bar'),
+        btProgressText: document.getElementById('bt-progress-text'),
+
+        btnDlCpcl: document.getElementById('btn-dl-cpcl'),
+        btnDlEscpos: document.getElementById('btn-dl-escpos'),
+        btnViewCpcl: document.getElementById('btn-view-cpcl'),
+        btnDlTxt: document.getElementById('btn-dl-txt'),
+        btnDlCsv: document.getElementById('btn-dl-csv'),
+        btnCopyAll: document.getElementById('btn-copy-all'),
+
+        headerPaperBadge: document.getElementById('header-paper-badge'),
+        liveMeta: document.getElementById('live-preview-meta'),
+        liveBox: document.getElementById('live-label-box'),
+        liveTopSection: document.getElementById('live-top-section'),
+        liveTitle: document.getElementById('live-label-title'),
+        liveSvg: document.getElementById('live-label-svg'),
+        liveText: document.getElementById('live-label-text'),
+        liveDivider: document.getElementById('live-divider'),
+        liveBottomSection: document.getElementById('live-bottom-section'),
+        liveBottomLabel: document.getElementById('live-bottom-label'),
+        chkLiveSelected: document.getElementById('chk-live-selected'),
+        liveCheckLabel: document.getElementById('live-check-label'),
+
+        totalBadge: document.getElementById('total-badge'),
+        selectedBadge: document.getElementById('selected-badge'),
+        checkFilter: document.getElementById('select-check-filter'),
+        btnCheckAll: document.getElementById('btn-check-all'),
+        btnUncheckAll: document.getElementById('btn-uncheck-all'),
+        btnCheckPage: document.getElementById('btn-check-page'),
+        btnUncheckPage: document.getElementById('btn-uncheck-page'),
+        search: document.getElementById('input-search'),
+        grid: document.getElementById('barcode-grid'),
+        paginationInfo: document.getElementById('pagination-info'),
+        btnPrevPage: document.getElementById('btn-prev-page'),
+        btnNextPage: document.getElementById('btn-next-page'),
+        pageIndicator: document.getElementById('page-indicator'),
+
+        printArea: document.getElementById('print-area'),
+        dynamicPageStyle: document.getElementById('dynamic-page-style'),
+
+        modalBackdrop: document.getElementById('modal-backdrop'),
+        btnCloseModal: document.getElementById('btn-close-modal'),
+        cpclPreviewText: document.getElementById('cpcl-preview-text'),
+        cpclModalNote: document.getElementById('cpcl-modal-note'),
+        btnCopyCpcl: document.getElementById('btn-copy-cpcl')
+      };
+
+      const state = {
+        items: [],
+        filteredItems: [],
+        checkedSet: new Set(), // indices of state.items marked to print
+        selectedIndex: 0, // index inside state.items
+        page: 1,
+        perPage: 24,
+        bleDevice: null,
+        bleCharacteristic: null,
+        bleSending: false,
+        bleCancel: false
+      };
+
+      // =========================================================================
+      // Sequence Generation (BigInt-safe for 14+ digit barcodes)
+      // =========================================================================
+      function syncEndModeUI() {
+        const isCount = el.endMode.value === 'count';
+        el.wrapEnd.classList.toggle('hidden', isCount);
+        el.wrapCount.classList.toggle('hidden', !isCount);
+      }
+
+      function generateSequence(resetRange = true) {
+        el.seqError.classList.add('hidden');
+        const startRaw = el.start.value.trim();
+        if (!/^\d+$/.test(startRaw)) {
+          showSeqError('Angka awal harus berupa digit angka saja (0–9).');
+          return;
+        }
+
+        const stepNum = parseInt(el.step.value, 10);
+        if (!Number.isFinite(stepNum) || stepNum < 1) {
+          showSeqError('Langkah (step) minimal 1.');
+          return;
+        }
+
+        const padLen = startRaw.length;
+        const startVal = BigInt(startRaw);
+        const stepVal = BigInt(stepNum);
+        let count = 0;
+
+        if (el.endMode.value === 'count') {
+          count = parseInt(el.count.value, 10);
+          if (!Number.isFinite(count) || count < 1) {
+            showSeqError('Jumlah label minimal 1.');
+            return;
+          }
+        } else {
+          const endRaw = el.end.value.trim();
+          if (!/^\d+$/.test(endRaw)) {
+            showSeqError('Angka akhir harus berupa digit angka saja (0–9).');
+            return;
+          }
+          const endVal = BigInt(endRaw);
+          if (endVal < startVal) {
+            showSeqError('Angka akhir tidak boleh lebih kecil dari angka awal.');
+            return;
+          }
+          const diff = endVal - startVal;
+          const bigCount = (diff / stepVal) + 1n;
+          if (bigCount > 5000n) {
+            showSeqError('Maksimal 5.000 label per sekali generate agar tetap cepat dan ringan.');
+            return;
+          }
+          count = Number(bigCount);
+        }
+
+        if (count > 5000) {
+          showSeqError('Maksimal 5.000 label per sekali generate.');
+          return;
+        }
+
+        const prefix = el.prefix.value;
+        const suffix = el.suffix.value;
+        const list = [];
+        for (let i = 0; i < count; i++) {
+          const numStr = (startVal + stepVal * BigInt(i)).toString().padStart(padLen, '0');
+          list.push(prefix + numStr + suffix);
+        }
+
+        state.items = list;
+        state.checkedSet = new Set(list.map((_, i) => i));
+        state.selectedIndex = 0;
+        state.page = 1;
+
+        if (resetRange) {
+          el.printFrom.value = 1;
+          el.printTo.value = list.length;
+          el.printFrom.max = list.length;
+          el.printTo.max = list.length;
+        }
+
+        const sampleEnc = encodeCode128(list[0]);
+        el.encodingBadge.textContent = sampleEnc.mode === 'C' ? 'Code 128C (Padat)' : 'Code 128B';
+        el.totalBadge.textContent = `${list.length} item`;
+
+        applySearch();
+        updatePrintRangeBadge();
+        renderLivePreview();
+        savePrefs();
+      }
+
+      function showSeqError(msg) {
+        el.seqError.textContent = msg;
+        el.seqError.classList.remove('hidden');
+      }
+
+      function syncPrintModeUI() {
+        const isRange = el.printMode.value === 'range';
+        el.wrapPrintRange.classList.toggle('hidden', !isRange);
+        el.printModeHint.textContent = isRange
+          ? 'Isi nomor urut (1 sampai total) untuk mencetak rentang berurutan.'
+          : 'Centang atau hapus centang di daftar barcode kanan untuk memilih label yang dicetak.';
+        updatePrintRangeBadge();
+      }
+
+      function applySearch(resetPage = true) {
+        const q = el.search.value.trim().toLowerCase();
+        const filterMode = el.checkFilter.value;
+        state.filteredItems = state.items
+          .map((val, idx) => ({ val, idx }))
+          .filter(({ val, idx }) => {
+            if (q && !val.toLowerCase().includes(q)) return false;
+            if (filterMode === 'checked' && !state.checkedSet.has(idx)) return false;
+            if (filterMode === 'unchecked' && state.checkedSet.has(idx)) return false;
+            return true;
+          });
+        if (resetPage) state.page = 1;
+        renderGrid();
+      }
+
+      function getSelectedRangeItems() {
+        if (!state.items.length) return [];
+        if (el.printMode.value === 'checked') {
+          return state.items.filter((_, idx) => state.checkedSet.has(idx));
+        }
+        let from = parseInt(el.printFrom.value, 10) || 1;
+        let to = parseInt(el.printTo.value, 10) || state.items.length;
+        from = Math.max(1, Math.min(from, state.items.length));
+        to = Math.max(from, Math.min(to, state.items.length));
+        return state.items.slice(from - 1, to);
+      }
+
+      function updatePrintRangeBadge() {
+        const slice = getSelectedRangeItems();
+        el.printCountBadge.textContent = `${slice.length} label`;
+        el.selectedBadge.textContent = `${state.checkedSet.size} dipilih`;
+        el.selectedBadge.className = state.checkedSet.size > 0
+          ? 'px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : 'px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+      }
+
+      // =========================================================================
+      // Rendering: Live Label & Grid
+      // =========================================================================
+      function applyPresetDimensions() {
+        const p = el.preset.value;
+        const map = {
+          '72x92': [72, 92, 22],
+          '72x30': [72, 30, 15],
+          '72x40': [72, 40, 20],
+          '70x30': [70, 30, 15],
+          '50x30': [50, 30, 15],
+          '40x30': [40, 30, 15],
+          '58x40': [58, 40, 20]
+        };
+        if (map[p]) {
+          el.width.value = map[p][0];
+          el.height.value = map[p][1];
+          el.barHeight.value = map[p][2];
+        }
+        el.wrapDims.classList.toggle('opacity-50', p === 'a4grid');
+        updateHeaderPaperBadge();
+        renderLivePreview();
+        savePrefs();
+      }
+
+      function updateHeaderPaperBadge() {
+        if (el.preset.value === 'a4grid') {
+          el.headerPaperBadge.textContent = 'Grid A4 (3 Kolom)';
+        } else {
+          el.headerPaperBadge.textContent = `Label ${el.width.value} × ${el.height.value} mm`;
+        }
+      }
+
+      function renderLivePreview() {
+        if (!state.items.length) return;
+        const val = state.items[state.selectedIndex] || state.items[0];
+        const wMm = Math.max(25, Math.min(110, Number(el.width.value) || 72));
+        const hMm = Math.max(15, Math.min(150, Number(el.height.value) || 30));
+        const barMm = Math.max(8, Math.min(60, Number(el.barHeight.value) || 15));
+        const fontPt = Math.max(6, Math.min(20, Number(el.fontSize.value) || 10));
+        const title = el.title.value.trim();
+        const showText = el.showText.checked;
+
+        const isSplit = el.splitLayout.checked;
+        const bottomLabelText = el.bottomLabel.value.trim();
+        const topOffsetMm = Math.max(0, Math.min(25, Number(el.topOffset.value) || 0));
+
+        // 1 mm = 3.7795 px (96 DPI CSS); scale tall labels on screen only so preview fits cleanly
+        const scale = hMm > 60 ? Math.min(3.78, 260 / hMm) : 3.78;
+        const boxW = Math.round(wMm * scale);
+        const boxH = Math.round(hMm * scale);
+        el.liveBox.style.width = `${boxW}px`;
+        el.liveBox.style.height = `${boxH}px`;
+        el.liveBox.style.minHeight = `${boxH}px`;
+
+        el.wrapSplitFields.classList.toggle('opacity-50', !isSplit);
+        el.liveTopSection.style.paddingTop = `${Math.max(6, Math.round(topOffsetMm * scale))}px`;
+
+        if (isSplit) {
+          el.liveTopSection.style.flex = '0 0 46%';
+          el.liveDivider.classList.remove('hidden');
+          el.liveBottomSection.classList.remove('hidden');
+          el.liveBottomLabel.textContent = bottomLabelText;
+          el.liveBottomLabel.style.fontSize = `${Math.max(10, Math.round(13 * (scale / 2.8)))}px`;
+        } else {
+          el.liveTopSection.style.flex = '1 1 100%';
+          el.liveDivider.classList.add('hidden');
+          el.liveBottomSection.classList.add('hidden');
+        }
+
+        if (title) {
+          el.liveTitle.textContent = title;
+          el.liveTitle.classList.remove('hidden');
+        } else {
+          el.liveTitle.classList.add('hidden');
+        }
+
+        const effectiveBarMm = isSplit ? Math.min(barMm, Math.max(10, hMm * 0.46 - topOffsetMm - 8)) : barMm;
+        const svg = buildCode128Svg(val, Math.round(effectiveBarMm * scale), 6);
+        el.liveSvg.innerHTML = svg;
+        const svgEl = el.liveSvg.querySelector('svg');
+        if (svgEl) {
+          svgEl.style.height = `${Math.round(effectiveBarMm * scale)}px`;
+          svgEl.style.width = 'auto';
+          svgEl.style.maxWidth = '100%';
+        }
+
+        if (showText) {
+          el.liveText.textContent = val;
+          el.liveText.style.fontSize = `${Math.max(8, Math.round(fontPt * (scale / 3.78)))}pt`;
+          el.liveText.classList.remove('hidden');
+        } else {
+          el.liveText.classList.add('hidden');
+        }
+
+        const isChecked = state.checkedSet.has(state.selectedIndex);
+        el.chkLiveSelected.checked = isChecked;
+        el.liveCheckLabel.textContent = isChecked ? 'Ikut dicetak' : 'Tidak dicetak';
+        el.liveBox.classList.toggle('opacity-50', !isChecked);
+
+        const dotsW = Math.round(wMm * 8);
+        const dotsH = Math.round(hMm * 8);
+        el.liveMeta.textContent = `Menampilkan label #${state.selectedIndex + 1} · ${wMm} × ${hMm} mm (${dotsW} × ${dotsH} dots @ 203 DPI)`;
+      }
+
+      function renderGrid() {
+        const total = state.filteredItems.length;
+        const totalPages = Math.max(1, Math.ceil(total / state.perPage));
+        state.page = Math.max(1, Math.min(state.page, totalPages));
+
+        const startIdx = (state.page - 1) * state.perPage;
+        const endIdx = Math.min(startIdx + state.perPage, total);
+        const pageSlice = state.filteredItems.slice(startIdx, endIdx);
+
+        if (!pageSlice.length) {
+          el.grid.innerHTML = `<div class="col-span-full py-10 text-center text-sm text-slate-500">Tidak ada angka yang cocok dengan pencarian.</div>`;
+        } else {
+          const title = el.title.value.trim();
+          const showText = el.showText.checked;
+          const html = pageSlice.map(({ val, idx }) => {
+            const isPreview = idx === state.selectedIndex;
+            const isChecked = state.checkedSet.has(idx);
+            let cardCls = 'border-slate-200 hover:border-slate-300 bg-white';
+            if (!isChecked) {
+              cardCls = 'border-dashed border-slate-300 bg-slate-50 opacity-60 hover:opacity-85';
+            } else if (isPreview) {
+              cardCls = 'border-blue-500 ring-2 ring-blue-100 bg-blue-50/20';
+            }
+            return `
+              <div data-item-index="${idx}"
+                class="barcode-grid-card cursor-pointer text-left rounded-lg border p-3 transition ${cardCls} flex flex-col items-center justify-center">
+                <div class="w-full flex items-center justify-between gap-2 mb-1.5">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer select-none" data-stop-preview="true">
+                    <input type="checkbox" data-check-index="${idx}" ${isChecked ? 'checked' : ''}
+                      class="item-check w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+                    <span class="text-[10px] font-semibold ${isChecked ? 'text-slate-500' : 'text-slate-400'}">#${idx + 1}</span>
+                  </label>
+                  ${!isChecked
+                    ? '<span class="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">Dilewati</span>'
+                    : (isPreview ? '<span class="text-[10px] font-semibold text-blue-600">Pratinjau</span>' : '')}
+                </div>
+                ${title ? `<div class="text-[10px] font-semibold text-slate-600 uppercase truncate max-w-full mb-1">${escapeHtml(title)}</div>` : ''}
+                <div class="w-full px-1">${buildCode128Svg(val, 42, 6)}</div>
+                ${showText ? `<div class="mt-1.5 text-xs font-mono font-medium text-slate-800 tracking-wide">${escapeHtml(val)}</div>` : ''}
+              </div>
+            `;
+          }).join('');
+          el.grid.innerHTML = html;
+
+          el.grid.querySelectorAll('.barcode-grid-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+              if (e.target.closest('[data-stop-preview="true"]')) return;
+              state.selectedIndex = Number(card.dataset.itemIndex);
+              renderLivePreview();
+              renderGrid();
+            });
+          });
+
+          el.grid.querySelectorAll('.item-check').forEach(chk => {
+            chk.addEventListener('change', () => {
+              const idx = Number(chk.dataset.checkIndex);
+              if (chk.checked) {
+                state.checkedSet.add(idx);
+              } else {
+                state.checkedSet.delete(idx);
+              }
+              updatePrintRangeBadge();
+              renderLivePreview();
+              applySearch(false);
+            });
+          });
+        }
+
+        el.paginationInfo.textContent = total
+          ? `Menampilkan ${startIdx + 1}–${endIdx} dari ${total}`
+          : '0 item';
+        el.pageIndicator.textContent = `${state.page} / ${totalPages}`;
+        el.btnPrevPage.disabled = state.page <= 1;
+        el.btnNextPage.disabled = state.page >= totalPages;
+      }
+
+      // =========================================================================
+      // Browser Print (SNBC Thermal 1-label-per-page OR A4 3-col Grid)
+      // =========================================================================
+      function handleBrowserPrint() {
+        const items = getSelectedRangeItems();
+        if (!items.length) {
+          showToast('Tidak ada label untuk dicetak.', 'warn');
+          return;
+        }
+
+        const isA4 = el.preset.value === 'a4grid';
+        const wMm = Math.max(25, Math.min(110, Number(el.width.value) || 72));
+        const hMm = Math.max(15, Math.min(150, Number(el.height.value) || 30));
+        const barMm = Math.max(8, Math.min(60, Number(el.barHeight.value) || 15));
+        const fontPt = Math.max(6, Math.min(20, Number(el.fontSize.value) || 10));
+        const title = el.title.value.trim();
+        const showText = el.showText.checked;
+
+        if (isA4) {
+          el.dynamicPageStyle.textContent = `@page { size: A4 portrait; margin: 0; }`;
+          el.printArea.innerHTML = `<div class="print-a4-grid">${items.map(val => `
+            <div class="print-a4-cell">
+              ${title ? `<div style="font-size:7pt;font-weight:700;text-transform:uppercase;margin-bottom:1mm;">${escapeHtml(title)}</div>` : ''}
+              <div style="width:94%;display:flex;justify-content:center;">${buildCode128Svg(val, 44, 6)}</div>
+              ${showText ? `<div style="font-family:monospace;font-size:8.5pt;margin-top:1mm;letter-spacing:0.3px;">${escapeHtml(val)}</div>` : ''}
+            </div>
+          `).join('')}</div>`;
+        } else {
+          const isSplit = el.splitLayout.checked;
+          const bottomLabelText = el.bottomLabel.value.trim();
+          const topOffsetMm = Math.max(0, Math.min(25, Number(el.topOffset.value) || 0));
+          const effectiveBarMm = isSplit ? Math.min(barMm, Math.max(10, hMm * 0.46 - topOffsetMm - 8)) : barMm;
+          const barPx = Math.round(effectiveBarMm * 3.78);
+          el.dynamicPageStyle.textContent = `@page { size: ${wMm}mm ${hMm}mm; margin: 0; }`;
+
+          if (isSplit) {
+            const topH = Math.round(hMm * 0.46);
+            const bottomH = hMm - topH;
+            el.printArea.innerHTML = items.map(val => `
+              <div class="print-thermal-page" style="width:${wMm}mm;height:${hMm}mm;padding:0;justify-content:flex-start;align-items:stretch;">
+                <div style="height:${topH}mm;width:100%;box-sizing:border-box;padding:${topOffsetMm}mm 2mm 2mm 2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:0.6mm solid #000000;">
+                  ${title ? `<div style="font-size:${Math.max(6, fontPt - 2)}pt;font-weight:700;text-transform:uppercase;margin-bottom:0.8mm;line-height:1.1;text-align:center;">${escapeHtml(title)}</div>` : ''}
+                  <div style="width:96%;display:flex;justify-content:center;align-items:center;">
+                    ${buildCode128Svg(val, barPx, 6).replace('class="barcode-svg"', `class="barcode-svg" style="height:${effectiveBarMm}mm;width:auto;max-width:${wMm - 4}mm;"`)}
+                  </div>
+                  ${showText ? `<div style="font-family:monospace;font-size:${fontPt}pt;font-weight:600;margin-top:1mm;letter-spacing:0.4px;line-height:1;text-align:center;">${escapeHtml(val)}</div>` : ''}
+                </div>
+                <div style="height:${bottomH}mm;width:100%;box-sizing:border-box;padding:3mm 3.5mm;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;">
+                  ${bottomLabelText ? `<div style="font-family:sans-serif;font-size:${Math.max(10, fontPt)}pt;font-weight:700;color:#000000;line-height:1.2;">${escapeHtml(bottomLabelText)}</div>` : ''}
+                </div>
+              </div>
+            `).join('');
+          } else {
+            el.printArea.innerHTML = items.map(val => `
+              <div class="print-thermal-page" style="width:${wMm}mm;height:${hMm}mm;padding:${topOffsetMm}mm 2mm 1.5mm 2mm;">
+                ${title ? `<div style="font-size:${Math.max(6, fontPt - 2)}pt;font-weight:700;text-transform:uppercase;margin-bottom:0.8mm;line-height:1.1;text-align:center;">${escapeHtml(title)}</div>` : ''}
+                <div style="width:96%;display:flex;justify-content:center;align-items:center;">
+                  <div style="max-width:100%;height:${barMm}mm;display:flex;align-items:center;justify-content:center;">
+                    ${buildCode128Svg(val, barPx, 6).replace('class="barcode-svg"', `class="barcode-svg" style="height:${barMm}mm;width:auto;max-width:${wMm - 4}mm;"`)}
+                  </div>
+                </div>
+                ${showText ? `<div style="font-family:monospace;font-size:${fontPt}pt;font-weight:600;margin-top:1mm;letter-spacing:0.4px;line-height:1;text-align:center;">${escapeHtml(val)}</div>` : ''}
+              </div>
+            `).join('');
+          }
+        }
+
+        window.print();
+      }
+
+      // =========================================================================
+      // Raw Command Generators for SNBC BTP-P33 (CPCL & ESC/POS)
+      // =========================================================================
+      function buildCpclForItem(val) {
+        const wMm = Math.max(25, Math.min(80, Number(el.width.value) || 72));
+        const hMm = Math.max(15, Math.min(150, Number(el.height.value) || 30));
+        const barMm = Math.max(8, Math.min(60, Number(el.barHeight.value) || 15));
+        const title = el.title.value.trim();
+        const showText = el.showText.checked;
+        const gapSense = el.gapSense.checked;
+
+        // 203 DPI = 8 dots/mm
+        const widthDots = Math.round(wMm * 8);
+        const heightDots = Math.round(hMm * 8);
+        const barHeightDots = Math.min(heightDots - 40, Math.round(barMm * 8));
+
+        const isSplit = el.splitLayout.checked;
+        const bottomLabelText = el.bottomLabel.value.trim();
+        const topOffsetDots = Math.round(Math.max(0, Math.min(25, Number(el.topOffset.value) || 0)) * 8);
+
+        const lines = [
+          `! 0 200 200 ${heightDots} 1`,
+          `PAGE-WIDTH ${widthDots}`
+        ];
+        if (gapSense) lines.push('GAP-SENSE');
+
+        if (isSplit) {
+          const dividerY = Math.round(heightDots * 0.46);
+          const availTop = Math.max(80, dividerY - topOffsetDots - 16);
+          const titleH = title ? 30 : 0;
+          const textH = showText ? 28 : 0;
+          const maxBarH = Math.max(56, availTop - titleH - (showText ? 10 + textH : 0));
+          const finalBarH = Math.min(barHeightDots, maxBarH);
+          const contentH = titleH + finalBarH + (showText ? 10 + textH : 0);
+          let y = topOffsetDots + Math.max(4, Math.round((availTop - contentH) / 2));
+
+          lines.push('CENTER');
+          if (title) {
+            lines.push(`TEXT 7 0 0 ${y} ${title}`);
+            y += titleH;
+          }
+          lines.push(`BARCODE 128 2 1 ${finalBarH} 0 ${y} ${val}`);
+          y += finalBarH + 10;
+          if (showText) {
+            lines.push(`TEXT 4 0 0 ${y} ${val}`);
+          }
+
+          lines.push('LEFT');
+          lines.push(`LINE 16 ${dividerY} ${widthDots - 16} ${dividerY} 4`);
+          if (bottomLabelText) {
+            lines.push(`TEXT 4 0 20 ${dividerY + 24} ${bottomLabelText}`);
+          }
+        } else {
+          const titleH = title ? 32 : 0;
+          const textH = showText ? 30 : 0;
+          const contentH = titleH + barHeightDots + (showText ? 12 + textH : 0);
+          let y = Math.max(topOffsetDots + 8, Math.round((heightDots - contentH) / 2));
+
+          lines.push('CENTER');
+          if (title) {
+            lines.push(`TEXT 7 0 0 ${y} ${title}`);
+            y += titleH;
+          }
+          lines.push(`BARCODE 128 2 1 ${barHeightDots} 0 ${y} ${val}`);
+          y += barHeightDots + 12;
+          if (showText) {
+            lines.push(`TEXT 4 0 0 ${y} ${val}`);
+          }
+        }
+
+        lines.push('FORM');
+        lines.push('PRINT');
+        return lines.join('\r\n') + '\r\n';
+      }
+
+      function buildCpclBatch(items) {
+        return items.map(buildCpclForItem).join('');
+      }
+
+      function buildEscPosForItem(val) {
+        const encoder = new TextEncoder();
+        const title = el.title.value.trim();
+        const showText = el.showText.checked;
+        const barDots = Math.max(40, Math.min(240, Math.round((Number(el.barHeight.value) || 15) * 8)));
+
+        const chunks = [];
+        chunks.push(new Uint8Array([0x1B, 0x40]));       // ESC @ init
+        chunks.push(new Uint8Array([0x1B, 0x61, 0x01])); // ESC a 1 center
+
+        if (title) {
+          chunks.push(encoder.encode(title + '\n'));
+        }
+
+        chunks.push(new Uint8Array([0x1D, 0x68, barDots]));          // GS h height
+        chunks.push(new Uint8Array([0x1D, 0x77, 0x02]));             // GS w width (2 dots)
+        chunks.push(new Uint8Array([0x1D, 0x48, showText ? 2 : 0])); // GS H HRI below
+        chunks.push(new Uint8Array([0x1D, 0x66, 0x00]));             // GS f font A
+
+        // Code 128 Subset B via GS k 73 (universal on SNBC BTP-P33 ESC/POS)
+        const dataBytes = encoder.encode('{B' + val);
+        chunks.push(new Uint8Array([0x1D, 0x6B, 73, dataBytes.length]));
+        chunks.push(dataBytes);
+        if (el.splitLayout.checked) {
+          const bottomLabelText = el.bottomLabel.value.trim();
+          chunks.push(encoder.encode('\n--------------------------------\n'));
+          chunks.push(new Uint8Array([0x1B, 0x61, 0x00])); // Left align
+          if (bottomLabelText) {
+            chunks.push(new Uint8Array([0x1B, 0x45, 0x01])); // Bold on
+            chunks.push(encoder.encode(bottomLabelText + '\n'));
+            chunks.push(new Uint8Array([0x1B, 0x45, 0x00])); // Bold off
+          }
+          chunks.push(new Uint8Array([0x0A, 0x0A, 0x0A, 0x0A, 0x0A, 0x0A])); // Blank space to write
+        } else {
+          chunks.push(new Uint8Array([0x0A, 0x0A, 0x0A])); // Feed 3 lines
+        }
+
+        // Merge
+        const totalLen = chunks.reduce((s, c) => s + c.length, 0);
+        const out = new Uint8Array(totalLen);
+        let offset = 0;
+        for (const c of chunks) {
+          out.set(c, offset);
+          offset += c.length;
+        }
+        return out;
+      }
+
+      function buildEscPosBatch(items) {
+        const parts = items.map(buildEscPosForItem);
+        const totalLen = parts.reduce((s, p) => s + p.length, 0);
+        const out = new Uint8Array(totalLen);
+        let offset = 0;
+        for (const p of parts) {
+          out.set(p, offset);
+          offset += p.length;
+        }
+        return out;
+      }
+
+      // =========================================================================
+      // Web Bluetooth Direct Print (SNBC BTP-P33)
+      // =========================================================================
+      const BLE_SERVICES = [
+        '000018f0-0000-1000-8000-00805f9b34fb',
+        '0000ffe0-0000-1000-8000-00805f9b34fb',
+        '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+        'e7810a71-73ae-499d-8c15-faa9aef0c3f2'
+      ];
+
+      function updateBtBadge(connected, label) {
+        el.btDot.className = `w-2 h-2 rounded-full ${connected ? 'bg-emerald-500' : 'bg-slate-400'}`;
+        el.btStatusText.textContent = label;
+      }
+
+      async function connectBluetooth() {
+        if (!navigator.bluetooth) {
+          showToast('Browser ini belum mendukung Web Bluetooth. Gunakan Chrome di Android/Windows atau unduh file CPCL (.prn) untuk RawBT.', 'warn');
+          return;
+        }
+        try {
+          const device = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: BLE_SERVICES
+          });
+          const server = await device.gatt.connect();
+          let writeChar = null;
+
+          const services = await server.getPrimaryServices();
+          for (const svc of services) {
+            const chars = await svc.getCharacteristics();
+            for (const ch of chars) {
+              if (ch.properties.write || ch.properties.writeWithoutResponse) {
+                writeChar = ch;
+                break;
+              }
+            }
+            if (writeChar) break;
+          }
+
+          if (!writeChar) {
+            showToast('Karakteristik tulis printer tidak ditemukan pada perangkat Bluetooth ini.', 'error');
+            return;
+          }
+
+          state.bleDevice = device;
+          state.bleCharacteristic = writeChar;
+          device.addEventListener('gattserverdisconnected', () => {
+            state.bleCharacteristic = null;
+            updateBtBadge(false, 'Bluetooth Terputus');
+          });
+
+          updateBtBadge(true, device.name || 'SNBC Terhubung');
+          showToast(`Terhubung ke ${device.name || 'printer Bluetooth'}.`, 'success');
+        } catch (err) {
+          if (err && err.name === 'NotFoundError') return;
+          showToast('Tidak dapat menghubungkan Bluetooth dari jendela pratinjau ini. Coba unduh file HTML atau gunakan tombol Cetak / CPCL.', 'warn');
+        }
+      }
+
+      async function sendBluetoothBatch() {
+        const items = getSelectedRangeItems();
+        if (!items.length) {
+          showToast('Tidak ada label untuk dikirim.', 'warn');
+          return;
+        }
+        if (!state.bleCharacteristic) {
+          showToast('Hubungkan printer Bluetooth terlebih dahulu, atau gunakan tombol Unduh CPCL (.prn).', 'warn');
+          return;
+        }
+        if (state.bleSending) return;
+
+        state.bleSending = true;
+        state.bleCancel = false;
+        el.btProgressWrap.classList.remove('hidden');
+        const proto = el.protocol.value;
+        const encoder = new TextEncoder();
+        const chunkSize = 100;
+
+        try {
+          for (let i = 0; i < items.length; i++) {
+            if (state.bleCancel) {
+              showToast('Pengiriman Bluetooth dihentikan.', 'warn');
+              break;
+            }
+            const bytes = proto === 'cpcl'
+              ? encoder.encode(buildCpclForItem(items[i]))
+              : buildEscPosForItem(items[i]);
+
+            for (let off = 0; off < bytes.length; off += chunkSize) {
+              const slice = bytes.slice(off, off + chunkSize);
+              if (state.bleCharacteristic.properties.writeWithoutResponse) {
+                await state.bleCharacteristic.writeValueWithoutResponse(slice);
+              } else {
+                await state.bleCharacteristic.writeValue(slice);
+              }
+              await new Promise(r => setTimeout(r, 15));
+            }
+
+            const pct = Math.round(((i + 1) / items.length) * 100);
+            el.btProgressBar.style.width = `${pct}%`;
+            el.btProgressText.textContent = `${i + 1} / ${items.length}`;
+            await new Promise(r => setTimeout(r, 40));
+          }
+          if (!state.bleCancel) {
+            showToast(`Berhasil mengirim ${items.length} label ke SNBC BTP-P33.`, 'success');
+          }
+        } catch {
+          showToast('Pengiriman Bluetooth terhenti karena kesalahan koneksi.', 'error');
+        } finally {
+          state.bleSending = false;
+        }
+      }
+
+      // =========================================================================
+      // Event Listeners
+      // =========================================================================
+      el.endMode.addEventListener('change', () => {
+        syncEndModeUI();
+        savePrefs();
+      });
+
+      el.btnGenerate.addEventListener('click', () => {
+        generateSequence(true);
+        showToast(`${state.items.length} barcode berhasil dibuat.`, 'success');
+      });
+
+      [el.start, el.end, el.count, el.prefix, el.suffix, el.step].forEach(inp => {
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            generateSequence(true);
+          }
+        });
+      });
+
+      el.preset.addEventListener('change', applyPresetDimensions);
+
+      [el.width, el.height, el.barHeight, el.title, el.fontSize, el.splitLayout, el.bottomLabel, el.topOffset, el.showText, el.gapSense, el.protocol].forEach(inp => {
+        inp.addEventListener('input', () => {
+          if ([el.width, el.height, el.barHeight].includes(inp) && el.preset.value !== 'a4grid') {
+            el.preset.value = 'custom';
+          }
+          updateHeaderPaperBadge();
+          renderLivePreview();
+          renderGrid();
+          savePrefs();
+        });
+      });
+
+      el.printMode.addEventListener('change', syncPrintModeUI);
+
+      [el.printFrom, el.printTo].forEach(inp => {
+        inp.addEventListener('input', updatePrintRangeBadge);
+      });
+
+      el.chkLiveSelected.addEventListener('change', () => {
+        if (el.chkLiveSelected.checked) {
+          state.checkedSet.add(state.selectedIndex);
+        } else {
+          state.checkedSet.delete(state.selectedIndex);
+        }
+        updatePrintRangeBadge();
+        renderLivePreview();
+        applySearch(false);
+      });
+
+      el.checkFilter.addEventListener('change', () => applySearch(true));
+
+      el.btnCheckAll.addEventListener('click', () => {
+        state.checkedSet = new Set(state.items.map((_, i) => i));
+        updatePrintRangeBadge();
+        renderLivePreview();
+        applySearch(false);
+        showToast(`Semua ${state.items.length} barcode dicentang.`, 'success');
+      });
+
+      el.btnUncheckAll.addEventListener('click', () => {
+        state.checkedSet.clear();
+        updatePrintRangeBadge();
+        renderLivePreview();
+        applySearch(false);
+        showToast('Semua centang dihapus.', 'info');
+      });
+
+      el.btnCheckPage.addEventListener('click', () => {
+        const startIdx = (state.page - 1) * state.perPage;
+        const pageSlice = state.filteredItems.slice(startIdx, startIdx + state.perPage);
+        pageSlice.forEach(({ idx }) => state.checkedSet.add(idx));
+        updatePrintRangeBadge();
+        renderLivePreview();
+        applySearch(false);
+        showToast(`${pageSlice.length} barcode di halaman ini dicentang.`, 'success');
+      });
+
+      el.btnUncheckPage.addEventListener('click', () => {
+        const startIdx = (state.page - 1) * state.perPage;
+        const pageSlice = state.filteredItems.slice(startIdx, startIdx + state.perPage);
+        pageSlice.forEach(({ idx }) => state.checkedSet.delete(idx));
+        updatePrintRangeBadge();
+        renderLivePreview();
+        applySearch(false);
+        showToast(`${pageSlice.length} barcode di halaman ini dilewati.`, 'info');
+      });
+
+      el.search.addEventListener('input', () => applySearch(true));
+
+      el.btnPrevPage.addEventListener('click', () => {
+        state.page -= 1;
+        renderGrid();
+      });
+
+      el.btnNextPage.addEventListener('click', () => {
+        state.page += 1;
+        renderGrid();
+      });
+
+      el.btnPrint.addEventListener('click', handleBrowserPrint);
+      el.btnBtConnect.addEventListener('click', connectBluetooth);
+      el.btnBtSend.addEventListener('click', sendBluetoothBatch);
+      el.btnBtStop.addEventListener('click', () => { state.bleCancel = true; });
+
+      el.btnDlCpcl.addEventListener('click', () => {
+        const items = getSelectedRangeItems();
+        if (!items.length) return;
+        const cpcl = buildCpclBatch(items);
+        downloadBlob(cpcl, `snbc_cpcl_${items[0]}_${items[items.length - 1]}.prn`, 'text/plain;charset=utf-8');
+        showToast(`File CPCL (${items.length} label) siap diunduh.`, 'success');
+      });
+
+      el.btnDlEscpos.addEventListener('click', () => {
+        const items = getSelectedRangeItems();
+        if (!items.length) return;
+        const raw = buildEscPosBatch(items);
+        downloadBlob(raw, `snbc_escpos_${items[0]}_${items[items.length - 1]}.bin`, 'application/octet-stream');
+        showToast(`File ESC/POS (${items.length} label) siap diunduh.`, 'success');
+      });
+
+      el.btnViewCpcl.addEventListener('click', () => {
+        const items = getSelectedRangeItems();
+        if (!items.length) return;
+        const sample = items.slice(0, 20);
+        el.cpclPreviewText.value = buildCpclBatch(sample);
+        el.cpclModalNote.textContent = items.length > 20
+          ? `Menampilkan 20 dari ${items.length} label (gunakan Unduh CPCL untuk semua label).`
+          : `Total ${items.length} label ditampilkan.`;
+        el.modalBackdrop.classList.remove('hidden');
+      });
+
+      el.btnCloseModal.addEventListener('click', () => el.modalBackdrop.classList.add('hidden'));
+      el.modalBackdrop.addEventListener('click', e => {
+        if (e.target === el.modalBackdrop) el.modalBackdrop.classList.add('hidden');
+      });
+
+      el.btnCopyCpcl.addEventListener('click', () => {
+        copyTextSafe(el.cpclPreviewText.value, 'Perintah CPCL berhasil disalin.');
+      });
+
+      el.btnCopyAll.addEventListener('click', () => {
+        if (!state.items.length) return;
+        copyTextSafe(state.items.join('\n'), `${state.items.length} angka berhasil disalin.`);
+      });
+
+      el.btnDlTxt.addEventListener('click', () => {
+        const items = getSelectedRangeItems();
+        if (!items.length) return;
+        downloadBlob(items.join('\n') + '\n', `deret_barcode_${items[0]}_${items[items.length - 1]}.txt`, 'text/plain;charset=utf-8');
+        showToast('File TXT diunduh.', 'success');
+      });
+
+      el.btnDlCsv.addEventListener('click', () => {
+        const items = getSelectedRangeItems();
+        if (!items.length) return;
+        const rows = ['no,barcode', ...items.map((v, i) => `${i + 1},"${v}"`)];
+        downloadBlob(rows.join('\n') + '\n', `deret_barcode_${items[0]}_${items[items.length - 1]}.csv`, 'text/csv;charset=utf-8');
+        showToast('File CSV diunduh.', 'success');
+      });
+
+      // Init
+      loadPrefs();
+      syncEndModeUI();
+      syncPrintModeUI();
+      updateHeaderPaperBadge();
+      generateSequence(true);
+    })();
+  </script>
+</body>
+</html>
